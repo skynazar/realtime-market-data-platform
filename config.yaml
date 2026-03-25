@@ -1,0 +1,60 @@
+sources:
+  - name: binance
+    type: websocket
+    url: wss://stream.binance.com:9443/ws
+    asset_class: crypto
+    symbols:
+      - BTCUSDT
+      - ETHUSDT
+      - SOLUSDT
+      - BNBUSDT
+      - XRPUSDT
+    reconnect:
+      initial_delay: 1s
+      max_delay: 30s
+      max_retries: 0  # unlimited
+
+  - name: coinbase
+    type: websocket
+    url: wss://ws-feed.exchange.coinbase.com
+    asset_class: crypto
+    symbols:
+      - BTC-USD
+      - ETH-USD
+      - SOL-USD
+    reconnect:
+      initial_delay: 1s
+      max_delay: 30s
+      max_retries: 0
+
+kafka:
+  brokers:
+    - localhost:9092
+  topic_prefix: marketdata
+  consumer_group: marketdata-consumers
+  partitions: 256
+  replication: 3
+
+redis:
+  addrs:
+    - localhost:6379
+  password: ""
+  db: 0
+
+gateway:
+  addr: ":8080"
+  max_conns_per_client: 2
+  max_subs_per_conn: 20
+  heartbeat_interval: 15s
+  heartbeat_timeout: 30s
+  client_throttle_rate: 4  # updates per second per symbol
+  write_buffer_size: 4096
+  read_buffer_size: 4096
+
+grpc:
+  addr: ":50051"
+
+monitoring:
+  metrics_addr: ":9090"
+  stale_threshold: 60s
+  health_check_port: 8081

@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: source-adapter
+  labels:
+    app: source-adapter
+spec:
+  replicas: 2  # active-passive pair
+  selector:
+    matchLabels:
+      app: source-adapter
+  template:
+    metadata:
+      labels:
+        app: source-adapter
+    spec:
+      containers:
+        - name: source-adapter
+          image: source-adapter:latest
+          env:
+            - name: CONFIG_PATH
+              value: /config/config.yaml
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      volumes:
+        - name: config
+          configMap:
+            name: marketdata-config

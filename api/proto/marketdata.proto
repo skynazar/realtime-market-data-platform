@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package marketdata.v1;
+
+option go_package = "github.com/skynazar/realtime-market-data-platform/api/proto/marketdata/v1";
+
+// MarketDataService provides real-time and historical market data to
+// internal backend services for pre-trade validation, stop-loss/take-profit
+// checks, analytics, and alerting.
+service MarketDataService {
+  // GetPrice returns the latest price for a symbol.
+  // Used by: order validation, portfolio valuation.
+  rpc GetPrice(GetPriceRequest) returns (PriceResponse);
+
+  // GetPrices returns latest prices for multiple symbols in a single call.
+  // Used by: portfolio snapshots, watchlist loading.
+  rpc GetPrices(GetPricesRequest) returns (GetPricesResponse);
+
+  // ValidatePrice checks if a proposed trade price is within acceptable
+  // deviation from the current market price.
+  // Used by: pre-trade risk checks.
+  rpc ValidatePrice(ValidatePriceRequest) returns (ValidatePriceResponse);
+
+  // StreamPrices opens a server-streaming connection for real-time price updates.
+  // Used by: alert engine, analytics pipelines.
+  rpc StreamPrices(StreamPricesRequest) returns (stream PriceUpdate);
+
+  // GetOHLCV returns historical candle data for charting.
+  rpc GetOHLCV(GetOHLCVRequest) returns (GetOHLCVResponse);
+}
+
+message GetPriceRequest {
+  string symbol = 1;
+}
+
+message GetPricesRequest {
+  repeated string symbols = 1;
+}
+
+message GetPricesResponse {
+  repeated PriceResponse prices = 1;
+}
+
+message PriceResponse {
+  string symbol = 1;
+  string asset_class = 2;  // "crypto" or "stock"
+  double price = 3;
+  double bid = 4;
+  double ask = 5;
+  double volume_24h = 6;
+  double change_pct = 7;
+  int64 timestamp_ms = 8;
+  uint64 sequence = 9;
+  bool is_stale = 10;      // true if no update received within stale threshold
+}
+
+message ValidatePriceRequest {
+  string symbol = 1;
+  double proposed_price = 2;
+  double max_deviation_pct = 3;  // maximum acceptable deviation from market (e.g. 1.0 = 1%)
+}
+
+message ValidatePriceResponse {
+  bool valid = 1;
+  double market_price = 2;
+  double deviation_pct = 3;
+  string rejection_reason = 4;  // empty if valid
+}
+
+message StreamPricesRequest {
+  repeated string symbols = 1;  // empty = all symbols
+}
+
+message PriceUpdate {
+  string symbol = 1;
+  string asset_class = 2;
+  double price = 3;
+  double bid = 4;
+  double ask = 5;
+  double volume_24h = 6;
+  double change_pct = 7;
+  int64 timestamp_ms = 8;
+  uint64 sequence = 9;
+}
+
+message GetOHLCVRequest {
+  string symbol = 1;
+  string interval = 2;    // "1m", "5m", "1h", "1d"
+  int64 from_ms = 3;      // start time (epoch ms)
+  int64 to_ms = 4;        // end time (epoch ms)
+  int32 limit = 5;        // max candles to return (default 500)
+}
+
+message GetOHLCVResponse {
+  repeated Candle candles = 1;
+}
+
+message Candle {
+  double open = 1;
+  double high = 2;
+  double low = 3;
+  double close = 4;
+  double volume = 5;
+  int64 open_time_ms = 6;
+  bool closed = 7;
+}
