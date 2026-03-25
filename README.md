@@ -106,6 +106,18 @@ service MarketDataService {
 
 See [`config.yaml`](config.yaml) for all configuration options.
 
+## Design Documents
+
+| Document | Description |
+|----------|-------------|
+| [Architecture Overview](docs/01-architecture-overview.md) | System context, high-level architecture diagram, component responsibilities |
+| [Sequence Diagrams](docs/02-sequence-diagrams.md) | Ticker ingestion, WebSocket subscription, OHLCV aggregation, alert triggering, pre-trade validation, reconnection, app cold start |
+| [Data Flow & Schemas](docs/03-data-flow.md) | Kafka topic topology, message schemas, Redis key structure, retention policies |
+| [Deployment Architecture](docs/04-deployment-architecture.md) | Kubernetes topology, pod scaling strategy, failure domains, network architecture |
+| [SOS Incident Management](docs/05-sos-incident-flow.md) | Incident timeline, response flowchart, communication flow, prevention architecture |
+| [Migration Plan](docs/06-migration-plan.md) | 4-phase migration (shadow → canary → rollout → decommission), rollback strategy |
+| [Scaling & Budget](docs/07-scaling-budget.md) | Cost scaling analysis by DAU/sources/tickers, team structure, budget breakdown |
+
 ## Case Study
 
-The full system design document including architecture decisions, stress analysis, incident management, migration planning, team leadership approach, and budgeting is in [`case-study-response.md`](case-study-response.md).
+The full written case study response (Parts A-D) is in [`case-study-response.md`](case-study-response.md).
